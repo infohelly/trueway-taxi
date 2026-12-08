@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueWay Taxi | All Himachal & Outstation Cab Service</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; line-height: 1.5; }
+    header { background: #0f172a; color: #fff; padding: 24px 15px 45px; text-align: center; }
+    header h1 { font-size: 26px; color: #facc15; letter-spacing: 0.5px; }
+    header p { font-size: 13px; margin-top: 6px; color: #cbd5e1; }
+    .container { max-width: 680px; margin: -28px auto 25px; padding: 0 15px; }
+    .card { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); margin-bottom: 18px; }
+    
+    /* Trip Type Tabs */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 5px; border-radius: 10px; margin-bottom: 16px; }
+    .tab-btn { border: none; background: transparent; padding: 9px 5px; font-size: 13px; font-weight: 600; color: #475569; border-radius: 7px; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: #0f172a; color: #facc15; }
+
+    /* Clixi-style Pickup & Drop Box */
+    .route-box { position: relative; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; overflow: hidden; }
+    .loc-row { display: flex; align-items: center; padding: 10px 14px; background: #fff; }
+    .loc-row:first-child { border-bottom: 1px solid #e2e8f0; }
+    .dot-green { width: 10px; height: 10px; background: #16a34a; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+    .dot-red { width: 10px; height: 10px; background: #dc2626; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+    .loc-input-wrap { flex: 1; }
+    .loc-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; display: block; }
+    .loc-input-wrap input { width: 100%; border: none; outline: none; font-size: 15px; font-weight: 600; color: #0f172a; padding-top: 2px; background: transparent; }
+    .swap-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: bold; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    label.field-label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-top: 12px; }
+    input.std-input, select.std-input { width: 100%; padding: 10px 12px; margin-top: 5px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+
+    /* Car Selection Cards */
+    .car-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .car-option { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px; cursor: pointer; transition: 0.2s; background: #fff; }
+    .car-option.selected { border-color: #16a34a; background: #f0fdf4; }
+    .car-option h3 { font-size: 14px; color: #0f172a; }
+    .car-option p { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .car-price-tag { font-size: 13px; font-weight: 700; color: #15803d; margin-top: 6px; }
+
+    /* Fare Summary */
+    .fare-box { background: #ecfdf5; border: 1px dashed #16a34a; padding: 12px; border-radius: 10px; margin-top: 15px; text-align: center; }
+    .fare-box p { font-size: 12px; color: #166534; }
+    .fare-amount { font-size: 21px; font-weight: 800; color: #15803d; margin-top: 2px; }
+
+    .btn-wa { display: block; width: 100%; background: #16a34a; color: #fff; text-align: center; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; margin-top: 15px; cursor: pointer; }
+    .btn-wa:hover { background: #15803d; }
+
+    h2 { font-size: 17px; margin-bottom: 10px; color: #0f172a; border-left: 4px solid #facc15; padding-left: 10px; }
+    .routes { list-style: none; }
+    .routes li { padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; }
+    .routes li:last-child { border-bottom: none; }
+    footer { text-align: center; font-size: 12px; color: #64748b; padding: 15px 15px 25px; }
+    @media (max-width: 500px) { .grid-2, .car-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🚖 TrueWay Taxi</h1>
+    <p>All Himachal Pradesh & Outstation Cab Service • 24x7 Airport & Intercity Transfers</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <!-- Trip Type Tabs -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="setTripType('One-Way Drop', this)">One-Way</button>
+        <button type="button" class="tab-btn" onclick="setTripType('Round Trip', this)">Round Trip</button>
+        <button type="button" class="tab-btn" onclick="setTripType('Himachal Tour Package', this)">Tour Package</button>
+      </div>
+
+      <form onsubmit="sendToWhatsApp(event)">
+        <!-- Clixi Style Pickup & Drop Boxes -->
+        <div class="route-box">
+          <div class="loc-row">
+            <span class="dot-green"></span>
+            <div class="loc-input-wrap">
+              <span class="loc-label">Pickup Location</span>
+              <input type="text" id="pickup" list="locations" placeholder="Enter pickup city, airport or station" oninput="updateEstimate()" required />
+            </div>
+          </div>
+
+          <button type="button" class="swap-btn" onclick="swapLocations()" title="Swap Pickup & Drop">⇅</button>
+
+          <div class="loc-row">
+            <span class="dot-red"></span>
+            <div class="loc-input-wrap">
+              <span class="loc-label">Drop Location</span>
+              <input type="text" id="drop" list="locations" placeholder="Enter drop city, airport or tour destination" oninput="updateEstimate()" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Popular Himachal & Airport Locations List -->
+        <datalist id="locations">
+          <option value="Chandigarh Airport (IXC)">
+          <option value="Chandigarh City">
+          <option value="Delhi Airport (IGI T1/T2/T3)">
+          <option value="New Delhi Railway Station">
+          <option value="Amritsar Airport (ATQ)">
+          <option value="Pathankot Railway Station / Airport">
+          <option value="Gaggal Airport (Kangra)">
+          <option value="Dharamshala / McLeod Ganj">
+          <option value="Shimla">
+          <option value="Manali / Kullu">
+          <option value="Dalhousie / Khajjiar">
+          <option value="Palampur / Bir Billing">
+          <option value="Kasol / Tosh / Manikaran">
+          <option value="Una / Hamirpur / Mandi">
+          <option value="Solan / Kasauli">
+        </datalist>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Your Name</label>
+            <input type="text" id="name" class="std-input" placeholder="Enter your name" required />
+          </div>
+          <div>
+            <label class="field-label">Travel Date & Time</label>
+            <input type="datetime-local" id="datetime" class="std-input" required />
+          </div>
+        </div>
+
+        <!-- Select Cab Cards -->
+        <label class="field-label">Choose Your Cab</label>
+        <div class="car-grid">
+          <div class="car-option selected" id="card-etios" onclick="selectCar('Toyota Etios (4 Seater)')">
+            <h3>🚗 Toyota Etios</h3>
+            <p>4+1 Seater • AC Sedan • Large Boot</p>
+            <div class="car-price-tag" id="tag-etios">₹13 – ₹15 / km</div>
+          </div>
+          <div class="car-option" id="card-crysta" onclick="selectCar('Toyota Innova Crysta (7 Seater)')">
+            <h3>🚙 Toyota Innova Crysta</h3>
+            <p>6+1 / 7+1 Seater • Luxury Hill SUV</p>
+            <div class="car-price-tag" id="tag-crysta">₹20 – ₹23 / km</div>
+          </div>
+        </div>
+
+        <!-- Fare Estimate Box -->
+        <div class="fare-box">
+          <p id="fareSubtitle">Estimated Fare (Toll, Parking & State Tax Extra as applicable)</p>
+          <div class="fare-amount" id="fareDisplay">Enter Pickup & Drop to Check Fare</div>
+        </div>
+
+        <button type="submit" class="btn-wa">📲 Book Now on WhatsApp</button>
+      </form>
+    </div>
+
+    <!-- Coverage Card -->
+    <div class="card">
+      <h2>All Himachal & Outstation Coverage (24x7)</h2>
+      <ul class="routes">
+        <li>🏔️ <strong>All Across Himachal Pradesh:</strong> Shimla, Manali, Kullu, Kasol, Dharamshala, McLeod Ganj, Kangra, Palampur, Bir Billing, Dalhousie, Chamba, Mandi, Una, Hamirpur, Solan & Spiti</li>
+        <li>✈️ <strong>Airport Transfers:</strong> Chandigarh Airport (IXC), Delhi IGI Airport, Amritsar Airport (ATQ), Gaggal Airport (Kangra) & Bhuntar (Kullu)</li>
+        <li>🚆 <strong>Railway Station Pickups:</strong> Pathankot Cantt / Chakki Bank, Chandigarh, Ambala, Kalka, Una & New Delhi</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 TrueWay Taxi | All Himachal Pradesh & Outstation Cab Service
+  </footer>
+
+  <script>
+    let currentTripType = "One-Way Drop";
+    let selectedCar = "Toyota Etios (4 Seater)";
+
+    const routeDistances = {
+      "chandigarh-shimla": 115,
+      "chandigarh-manali": 310,
+      "chandigarh-dharamshala": 240,
+      "chandigarh-kangra": 225,
+      "chandigarh-dalhousie": 315,
+      "chandigarh-kasol": 270,
+      "chandigarh-bir": 265,
+      "chandigarh-mandi": 200,
+      "chandigarh-una": 120,
+      "chandigarh-kasauli": 60,
+      "delhi-shimla": 350,
+      "delhi-manali": 540,
+      "delhi-dharamshala": 475,
+      "delhi-kangra": 460,
+      "delhi-dalhousie": 560,
+      "delhi-kasol": 510,
+      "delhi-kasauli": 295,
+      "amritsar-dharamshala": 210,
+      "amritsar-kangra": 210,
+      "amritsar-dalhousie": 205,
+      "amritsar-manali": 410,
+      "amritsar-shimla": 315,
